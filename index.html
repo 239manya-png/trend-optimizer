@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+</head>
+<body>
+<title>Trend-Jacking Optimizer</title>
+<meta name="claude:search" content="An AI trend-jacking planner for brand social media teams. Describe your brand, set your goal and limits with sliders, let AI find this week's TikTok, Reels and Shorts trends and write your angle on each, and get an optimized weekly filming and posting calendar from a Markov chain forecast, a post-now-or-wait decision model and a weekly schedule optimizer. Upload a past post log so it learns your best slots and trend types.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#ecece8);--mut:light-dark(#5c5c58,#a8a8a2);--pl:light-dark(#d8d8d4,#2f2f2d);--pl2:light-dark(#efefec,#242422);--y:#ffe600;--on-y:#111;--line:light-dark(#111,#ecece8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+h1{font-weight:500;font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 10px;letter-spacing:-.02em}
+h2{font-weight:500;font-size:clamp(22px,3vw,30px);line-height:1.1;margin:0 0 14px;letter-spacing:-.01em}
+h3{font-weight:600;font-size:16px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+.mut{color:var(--mut)}.sm{font-size:14px}
+.tag{display:inline-block;background:var(--y);color:var(--on-y);padding:1px 8px;font-weight:600}
+.app{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.panel{background:var(--pl2);padding:18px}
+fieldset{border:0;padding:0;margin:0 0 18px}
+legend{font-weight:600;padding:0;margin-bottom:6px}
+label{display:block;font-size:14px;margin:8px 0 4px;color:var(--mut)}
+input,select,button,textarea{font:inherit;font-size:16px;color:var(--ink)}
+input[type=text],input[type=number],select,textarea{width:100%;min-height:44px;padding:8px 10px;background:var(--bg);border:1px solid var(--pl);border-radius:0}
+textarea{min-height:96px;resize:vertical;line-height:1.4}
+input[type=range]{width:100%;accent-color:var(--ink);min-height:30px}
+input[type=color]{width:44px;height:44px;border:1px solid var(--pl);background:var(--bg);padding:2px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--ink)}
+.row{display:flex;gap:8px;align-items:end}.row>*{flex:1}
+.rv{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);margin:8px 0 0}.rv b{color:var(--ink);font-weight:600}
+button{min-height:44px;padding:8px 14px;background:var(--ink);color:var(--bg);border:0;cursor:pointer;font-weight:500}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.big{background:var(--y);color:var(--on-y);font-weight:600;padding:10px 18px}
+button.x{background:transparent;color:var(--mut);min-height:36px;padding:4px 8px}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.ai{background:var(--pl2);padding:16px;margin-bottom:22px;display:grid;gap:10px}
+.ai .acts{margin:0}
+.status{font-size:14px;min-height:20px}
+.src{font-size:13px;color:var(--mut)}.src a{color:inherit}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);margin-bottom:22px}
+.figs div{padding:14px 12px 4px 0}
+.figs b{display:block;font-size:clamp(26px,3.4vw,40px);font-weight:500;line-height:1}
+.figs span{font-size:13px;color:var(--mut)}
+.figs .hi b{background:var(--y);color:var(--on-y);display:inline-block;padding:0 6px}
+.calwrap{overflow-x:auto;background:var(--pl2);padding:12px}
+.grid{display:grid;grid-template-columns:78px repeat(7,minmax(74px,1fr));gap:3px;font-size:13px;min-width:640px}
+.grid div{padding:6px 5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hd{font-weight:600;text-align:center}
+.pl{color:var(--mut);font-size:12px;line-height:1.25;white-space:normal!important}
+.pl b{color:var(--ink);display:block;font-size:13px}
+.c{background:var(--pl);min-height:30px}
+.c.on{background:var(--ink);color:var(--bg)}
+.c.on.hl{background:var(--y);color:var(--on-y)}
+.cap{font-size:13px;color:var(--mut);margin:10px 0 0}
+.cap i{display:inline-block;width:11px;height:11px;vertical-align:-1px;margin-right:4px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--pl);vertical-align:top}
+th{font-weight:600;font-size:13px;color:var(--mut)}
+td.n,th.n{text-align:right}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:3px}
+.card{background:var(--bg);padding:16px;display:grid;gap:8px;align-content:start}
+.card.off{opacity:.55}
+.ch{display:flex;gap:10px;align-items:start}.ch h3{flex:1;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chips span{font-size:12px;padding:2px 8px;background:var(--pl2)}
+.chips .k{background:var(--y);color:var(--on-y);font-weight:600}
+.chips .d{background:var(--ink);color:var(--bg)}
+.ang{font-weight:500}
+.idea{font-size:14px;color:var(--mut)}
+.fitbar{height:6px;background:var(--pl2)}.fitbar i{display:block;height:100%;background:var(--ink)}
+.st{font-size:13px}
+.addf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 12px;background:var(--pl2);padding:16px;margin-top:16px}
+.addf .w2{grid-column:span 2}.addf .w4{grid-column:1/-1}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+.steps div{background:var(--pl2);padding:18px}
+.plane{background:var(--pl)}
+.box{background:var(--pl2);padding:16px}
+.plane .box,.plane .card{background:var(--bg)}
+ul{padding-left:18px;margin:0}li{margin-bottom:6px;max-width:70ch}
+.msg{font-size:14px;min-height:20px;margin-top:8px}
+code{font-size:13px;overflow-wrap:anywhere;background:var(--pl2);padding:1px 4px}
+.mx{display:grid;grid-template-columns:70px repeat(5,minmax(0,1fr));gap:2px;font-size:12px;margin-top:8px}
+.mx div{padding:4px;text-align:center}
+.ex{font-size:13px;color:var(--mut);margin:6px 0 0}
+@media(max-width:900px){.app,.two{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.addf{grid-template-columns:repeat(2,minmax(0,1fr))}.addf .w2{grid-column:1/-1}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--pl)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+<section class="band"><div class="in">
+ <h1>Trend-Jacking Optimizer</h1>
+ <p id="sub" class="mut">Tell it who your brand is. It finds this week's trends, works out which ones are yours and how to make them yours, and builds the week's filming and posting plan.</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in app">
+ <form class="panel" id="cfg" onsubmit="return false">
+  <fieldset><legend>Your brand</legend>
+   <div class="row"><div><label for="bn">Brand name</label><input type="text" id="bn" maxlength="40"></div>
+   <div style="flex:0 0 auto"><label for="bc">Colour</label><input type="color" id="bc"></div></div>
+   <label for="bd">Who you are</label>
+   <textarea id="bd" maxlength="800" placeholder="What you sell, who buys it, your tone, your values"></textarea>
+   <label for="ind">Industry</label><input type="text" id="ind" maxlength="40">
+   <div class="row"><div><label for="bt">Brand type</label><select id="bt"><option>luxury</option><option>premium</option><option>playful DTC</option><option>mass retail</option><option>B2B</option></select></div>
+   <div><label for="co">Market</label><select id="co"><option>US</option><option>UK</option><option>Canada</option><option>Australia</option><option>India</option><option>Spain</option><option>France</option><option>Germany</option></select></div></div>
+   <label for="gl">Goal</label><select id="gl"><option value="awareness">Awareness (shares count most)</option><option value="community">Community (comments count most)</option><option value="sales">Sales (saves count most)</option></select>
+   <label for="nv">Never touch (comma separated)</label><input type="text" id="nv">
+   <p class="ex" id="exb"></p>
+  </fieldset>
+  <fieldset><legend>Limits</legend>
+   <div class="rv"><span>Min brand fit</span><b id="v-mf"></b></div><input type="range" id="mf" min="0" max="0.9" step="0.05" aria-label="Minimum brand fit">
+   <div class="rv"><span>Risky trends per week</span><b id="v-mr"></b></div><input type="range" id="mr" min="0" max="5" step="1" aria-label="Maximum risky trends">
+   <div class="rv"><span>Team hours per day</span><b id="v-hr"></b></div><input type="range" id="hr" min="2" max="40" step="1" aria-label="Team hours per day">
+   <div class="rv"><span>Min trends per type</span><b id="v-mv"></b></div><input type="range" id="mv" min="0" max="4" step="1" aria-label="Minimum trends of each type">
+  </fieldset>
+  <fieldset><legend>Platform priority</legend>
+   <div class="rv"><span>TikTok</span><b id="v-pT"></b></div><input type="range" id="pT" min="0" max="1" step="0.1" aria-label="TikTok priority">
+   <div class="rv"><span>Instagram Reels</span><b id="v-pR"></b></div><input type="range" id="pR" min="0" max="1" step="0.1" aria-label="Reels priority">
+   <div class="rv"><span>YouTube Shorts</span><b id="v-pS"></b></div><input type="range" id="pS" min="0" max="1" step="0.1" aria-label="Shorts priority">
+  </fieldset>
+  <fieldset><legend>What brand fit means to you</legend>
+   <div class="rv"><span>Audience match</span><b id="v-wa"></b></div><input type="range" id="wa" min="0" max="1" step="0.05" aria-label="Audience weight">
+   <div class="rv"><span>Tone match</span><b id="v-wt"></b></div><input type="range" id="wt" min="0" max="1" step="0.05" aria-label="Tone weight">
+   <div class="rv"><span>Product tie-in</span><b id="v-wp"></b></div><input type="range" id="wp" min="0" max="1" step="0.05" aria-label="Product weight">
+   <div class="rv"><span>Safety</span><b id="v-ws"></b></div><input type="range" id="ws" min="0" max="1" step="0.05" aria-label="Safety weight">
+  </fieldset>
+  <fieldset style="margin:0"><legend>Market dynamics</legend>
+   <div class="rv"><span>First-mover bonus</span><b id="v-fm"></b></div><input type="range" id="fm" min="0" max="1.5" step="0.05" aria-label="First-mover bonus">
+   <div class="rv"><span>Cost of waiting a day</span><b id="v-wc"></b></div><input type="range" id="wc" min="0" max="0.6" step="0.05" aria-label="Cost of waiting a day">
+   <div class="rv"><span>How fast trends die</span><b id="v-fs"></b></div><input type="range" id="fs" min="0.5" max="2.5" step="0.1" aria-label="Trend fade speed">
+   <div class="acts"><button type="button" class="ghost" id="rs">Reset sliders</button></div>
+  </fieldset>
+ </form>
+
+ <div>
+  <div class="ai">
+   <div><h3 style="margin:0 0 4px">Personalise it with AI</h3><p class="sm mut" style="margin:0">Find this week's real trends, then score how each fits your brand and write your angle on it. Or keep your own trend list and only run the fit check.</p></div>
+   <div class="acts"><button type="button" class="big" id="find">Find this week's trends for my brand</button><button type="button" class="ghost" id="score">Re-check fit only</button><button type="button" class="x" id="stop" hidden>Stop</button></div>
+   <div class="status" id="aist" aria-live="polite"></div>
+   <div class="src" id="srcs"></div>
+  </div>
+  <div class="figs" id="figs"></div>
+  <h2 id="ptitle">This week's plan</h2>
+  <div class="calwrap"><div class="grid" id="cal"></div></div>
+  <p class="cap"><i style="background:var(--ink)"></i>post &nbsp; <i style="background:var(--y)"></i>held back on purpose to catch the peak</p>
+  <div class="acts"><button type="button" id="cp">Copy plan</button></div>
+  <div class="msg" id="cpm" aria-live="polite"></div>
+  <div class="tw" style="margin-top:10px"><table class="stack"><thead><tr><th>Day</th><th>Slot</th><th>App</th><th>Trend</th><th>Your angle</th><th>Film on</th><th class="n">Exp. engagement</th></tr></thead><tbody id="plan"></tbody></table></div>
+ </div>
+</div></section>
+
+<section class="band plane"><div class="in">
+ <h2>Your trends</h2>
+ <p class="sm" id="tnote"></p>
+ <div class="cards" id="tl"></div>
+ <form class="addf" id="af" onsubmit="return false">
+  <div class="w4"><h3 style="margin:0">Add a trend yourself</h3><p class="sm mut" style="margin:4px 0 0">Add it, then press Re-check fit so the AI scores it and writes your angle. Or set the scores yourself.</p></div>
+  <div class="w2"><label for="a-n">Trend name</label><input type="text" id="a-n" maxlength="60" placeholder="e.g. Silent product review"></div>
+  <div><label for="a-c">Type</label><select id="a-c"><option>sound</option><option>meme</option><option>challenge</option><option>format</option></select></div>
+  <div><label for="a-s">Stage today</label><select id="a-s"><option>emerging</option><option selected>rising</option><option>peak</option><option>fading</option></select></div>
+  <div><label for="a-d">Days since it started</label><input type="number" id="a-d" min="-5" max="30" value="1"></div>
+  <div><label for="a-b">Buzz (1 to 6)</label><input type="number" id="a-b" min="1" max="6" step="0.5" value="3"></div>
+  <div><label for="a-h">Hours to film</label><input type="number" id="a-h" min="1" max="12" value="2"></div>
+  <div><label for="a-l">Days to edit</label><input type="number" id="a-l" min="0" max="3" value="0"></div>
+  <div><label for="a-g">Reaches Reels after</label><select id="a-g"><option value="0">same day</option><option value="1" selected>1 day</option><option value="2">2 days</option><option value="3">3 days</option><option value="-1">never</option></select></div>
+  <div><label for="a-1">Audience 1-5</label><input type="number" id="a-1" min="1" max="5" value="3"></div>
+  <div><label for="a-2">Tone 1-5</label><input type="number" id="a-2" min="1" max="5" value="3"></div>
+  <div><label for="a-3">Product 1-5</label><input type="number" id="a-3" min="1" max="5" value="3"></div>
+  <div><label for="a-4">Safety 1-5</label><input type="number" id="a-4" min="1" max="5" value="4"></div>
+  <div class="w4 acts"><button type="button" id="ab">Add trend</button><button type="button" class="ghost" id="ex">Load example trends</button><button type="button" class="ghost" id="cl">Clear all trends</button></div>
+  <div class="w4 msg" id="am" aria-live="polite"></div>
+ </form>
+</div></section>
+
+<section class="band"><div class="in">
+ <h2>Your data</h2>
+ <div class="two">
+  <div class="box">
+   <h3>Past post log</h3>
+   <p class="sm">Upload a CSV of your past posts. The tool learns your own best time slots, days and trend types on each app, your typical engagement, and your real first-mover bonus.</p>
+   <p class="sm mut">Columns: <code>platform, category, day_of_week, slot, days_after_trend, views, likes, comments, shares, saves</code>. Platform is TikTok, Reels or Shorts; slot is Morning, Midday or Evening; days_after_trend can be blank.</p>
+   <div class="acts"><label class="sr" for="up-log" style="margin:0"><span class="tag" style="padding:10px 14px;cursor:pointer;display:inline-block">Upload post log CSV</span></label><input type="file" id="up-log" accept=".csv,text/csv" hidden><button type="button" class="ghost" id="cp-log">Copy column headers</button><button type="button" class="x" id="rm-log">Forget my log</button></div>
+   <div class="msg" id="lgm" aria-live="polite"></div>
+   <div id="learn"></div>
+  </div>
+  <div class="box">
+   <h3>Trend list</h3>
+   <p class="sm">Already track trends in a sheet? Export it as CSV and upload it to replace the list.</p>
+   <p class="sm mut">Columns: <code>trend, category, stage, days_in, buzz, reels_lag, shorts_lag, film_hours, edit_days, audience, tone, product, safety, angle</code>. Lags of -1 mean the trend never reaches that app.</p>
+   <div class="acts"><label for="up-tr" style="margin:0"><span class="tag" style="padding:10px 14px;cursor:pointer;display:inline-block">Upload trends CSV</span></label><input type="file" id="up-tr" accept=".csv,text/csv" hidden><button type="button" class="ghost" id="cp-tr">Copy column headers</button></div>
+   <div class="msg" id="trm" aria-live="polite"></div>
+   <p class="sm mut" style="margin-top:10px">Files are read in your browser and saved only there.</p>
+  </div>
+ </div>
+</div></section>
+
+<section class="band plane"><div class="in">
+ <h2>How it works</h2>
+ <div class="steps">
+  <div class="box"><h3>1. Predict where each trend is headed</h3><p class="sm">Every trend is in one of five stages each day: emerging, rising, peak, fading or dead. A Markov chain gives the odds of moving to each stage tomorrow, with its own pattern for sounds, memes, challenges and formats. That forecasts each trend's popularity for every day of the week, and the forecast rolls forward on its own each day after you found the trend.</p><div id="mx"></div></div>
+  <div class="box"><h3>2. Post now or wait</h3><p class="sm">For each trend, a decision model (MDP) weighs posting today against waiting a day for it to get bigger, knowing each day you wait costs you the "Cost of waiting" as competitors post first. Its call shows on every trend card.</p></div>
+  <div class="box"><h3>3. Build the best weekly plan</h3><p class="sm">Every possible post (trend × app × day × slot) is scored: typical post for your goal × trend buzz × forecast popularity × your slot, day and type boosts × brand fit × first-mover bonus × app priority. Then it searches for the set of posts with the highest total score.</p></div>
+ </div>
+ <div class="two" style="margin-top:24px">
+  <div>
+   <h3>Rules the plan follows</h3>
+   <ul class="sm">
+    <li>Film each trend at most once and post it at most once per app</li>
+    <li>Don't post before it's filmed and edited, and don't film anything you won't post</li>
+    <li>Stay within team hours each day: filming time plus 30 minutes per post</li>
+    <li>One post per app per time slot, with a penalty for a 2nd or 3rd post on one app in a day</li>
+    <li>Skip trends below your minimum fit or on your never-touch list; cap risky trends (safety 2 or less)</li>
+    <li>Aim for your minimum number of trends of each type so the feed doesn't get repetitive</li>
+   </ul>
+  </div>
+  <div>
+   <h3>Good to know</h3>
+   <ul class="sm">
+    <li>AI trend finding searches the web, so trends, stages and buzz are estimates: check the sources it shows.</li>
+    <li>Brand fit and angles are suggestions for your team to judge, not guarantees.</li>
+    <li>The in-browser planner runs a strong search, not a proven optimum; the original notebook solves it exactly with Gurobi.</li>
+    <li>AI features run on Google Gemini's free tier, so they may pause if the daily free limit is reached.</li>
+   </ul>
+  </div>
+ </div>
+</div></section>
+
+<script>{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PL=['TikTok','Reels','Shorts'],SL=['Morning','Midday','Evening'],CATS=['sound','meme','challenge','format'];
+const STATES=['emerging','rising','peak','fading','dead'],LEVEL=[.15,.5,.9,.4,0];
+const WEEKN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const BT={'luxury':[0.65,0],'premium':[0.55,1],'playful DTC':[0.4,2],'mass retail':[0.5,1],'B2B':[0.6,0]};
+const GW={awareness:{likes:1,comments:2,saves:2,shares:5},community:{likes:1,comments:5,saves:2,shares:2},sales:{likes:1,comments:2,saves:4,shares:3}};
+const VIEWS={TikTok:8000,Reels:5000,Shorts:3000},ER={TikTok:.06,Reels:.05,Shorts:.04};
+const DSLOT={Morning:.8,Midday:1,Evening:1.35},DDAY={Mon:.9,Tue:1,Wed:1.05,Thu:1.1,Fri:1,Sat:.85,Sun:1.1};
+const DCAT={'TikTok|meme':1.3,'TikTok|challenge':1.4,'Reels|format':1.3,'Shorts|sound':.8};
+const FAT={2:.3,3:.6},ALIVE=.1,WIN=[.5,.3,.2],REPOST=.5;
+const PCAT={
+ sound:[[.35,.45,.12,.05,.03],[0,.36,.5,.12,.02],[0,0,.22,.74,.04],[0,.02,.05,.6,.33],[0,0,0,0,1]],
+ meme:[[.3,.5,.12,.04,.04],[0,.3,.55,.12,.03],[0,0,.25,.7,.05],[0,.02,.03,.55,.4],[0,0,0,0,1]],
+ challenge:[[.4,.42,.1,.04,.04],[0,.45,.42,.1,.03],[0,0,.38,.58,.04],[0,.03,.06,.65,.26],[0,0,0,0,1]],
+ format:[[.45,.4,.08,.04,.03],[0,.5,.38,.1,.02],[0,0,.45,.52,.03],[0,.04,.06,.7,.2],[0,0,0,0,1]]};
+const today=new Date();today.setHours(0,0,0,0);
+const DATE=[0,1,2,3,4,5,6].map(i=>{const d=new Date(today);d.setDate(d.getDate()+i);return d});
+const WK=d=>d.toLocaleDateString('en-US',{weekday:'short'});
+const DL=d=>WK(d)+' '+d.getDate();
+const dayKey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const daysSince=k=>{if(!k)return 0;const [y,m,d]=k.split('-').map(Number);return Math.max(0,Math.round((today-new Date(y,m-1,d))/864e5))};
+
+const EXBRAND={bn:'Maison Loop',bd:'Playful, sustainable streetwear label for Gen Z. Sells upcycled denim, graphic tees and tote bags online. Witty, warm, a little chaotic. Cares about circular fashion and small-batch production.',ind:'fashion'};
+const DEF={bn:EXBRAND.bn,bd:EXBRAND.bd,ind:EXBRAND.ind,bc:'#ffe600',bt:'playful DTC',co:'US',gl:'awareness',nv:'politic, tragedy, war',mf:.4,mr:2,hr:16,mv:2,pT:1,pR:1,pS:.5,wa:.35,wt:.25,wp:.2,ws:.2,fm:.53,wc:.15,fs:1};
+
+const EXT=[
+ ['Get ready with me, unfiltered','format','rising',2,4.5,1,2,2,0,5,4,4,5,'GRWM using only pieces made from one pair of old jeans','Hook: "This whole outfit used to be one pair of jeans." Show the pile, the cut, the fit.'],
+ ['Silent product review','format','emerging',1,3,1,2,1,0,4,4,5,5,'Review a tote with zero words, only reactions and stitching close-ups','Open on a blank stare, then zoom on every seam. Text: "no notes."'],
+ ['Sped-up 2000s pop sound','sound','peak',4,5.5,0,1,1,0,4,4,2,4,'Thrift-to-fit transition timed to the drop','Before: thrift bin. Beat drop: finished look. Two cuts, one sound.'],
+ ['"Tell me without telling me"','meme','rising',2,4,1,2,1,0,4,5,3,5,'Tell me you shop circular without telling me','Show a closet that is 90% one pair of jeans. Caption the punchline.'],
+ ['Mirror dance challenge','challenge','emerging',0,3.5,2,3,3,1,4,3,2,4,'Design team does the dance in matching upcycled denim','Shoot in the studio, one take, everyone in the drop.'],
+ ['Day in my life, small business','format','rising',3,3.5,1,1,4,1,5,5,5,5,'Day in the life of a small-batch denim drop','Wake, cut, sew, pack, ship. End on the box at the door.'],
+ ['Corporate girl satire','meme','peak',5,5,1,2,2,0,3,4,2,3,'Corporate girl wearing patched denim to the board meeting','Deadpan office POV, then reveal the outfit tag: Maison Loop.'],
+ ['Packing orders ASMR','sound','fading',8,3,0,1,1,0,4,4,5,5,'Packing orders in recycled paper, no plastic','Crinkle, fold, stamp. Close on the "no plastic" sticker.'],
+ ['Two-truths style challenge','challenge','rising',2,3,1,2,2,0,3,3,3,4,'Two truths and a lie about where our denim came from','Three quick cuts, viewers guess the lie in comments.'],
+ ['Expectation vs reality','meme','emerging',1,2.5,1,2,1,0,4,4,4,5,'Expectation: perfect upcycle. Reality: first attempt','Split screen, funny fail, then the finished piece.'],
+ ['Viral protest chant remix','sound','peak',3,6,0,1,1,0,2,1,1,1,'Skip: political','Not a fit: never-touch topic.'],
+ ['Outfit repeat week','challenge','emerging',1,3,1,2,2,0,5,4,5,5,'Wear one Maison Loop jacket 7 ways in 7 days','Daily 10-second styling clip, same jacket.']];
+function examples(){const k=dayKey(today);return EXT.map((r,i)=>({id:'e'+i,n:r[0],c:r[1],s:r[2],din:r[3],b:r[4],g:r[5],sg:r[6],h:r[7],l:r[8],a:r[9],t:r[10],p:r[11],sf:r[12],ang:r[13],idea:r[14],found:k,on:true,ex:true}))}
+
+let S,T,LOG,SRC=[];
+function load(){try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem('tjo2-s')||'{}'))}catch(e){S=Object.assign({},DEF)}
+ try{T=JSON.parse(localStorage.getItem('tjo2-t')||'null')}catch(e){T=null}if(!Array.isArray(T))T=examples();
+ try{LOG=JSON.parse(localStorage.getItem('tjo2-l')||'null')}catch(e){LOG=null}
+ try{SRC=JSON.parse(localStorage.getItem('tjo2-src')||'[]')}catch(e){SRC=[]}}
+function save(){try{localStorage.setItem('tjo2-s',JSON.stringify(S));localStorage.setItem('tjo2-t',JSON.stringify(T));localStorage.setItem('tjo2-l',JSON.stringify(LOG));localStorage.setItem('tjo2-src',JSON.stringify(SRC))}catch(e){}}
+
+const RANGES=['mf','mr','hr','mv','pT','pR','pS','wa','wt','wp','ws','fm','wc','fs'];
+const TEXTS=['bn','bd','ind','bc','bt','co','gl','nv'];
+const f2=v=>(+v).toFixed(2),f1=v=>(+v).toFixed(1);
+const fmtR={mf:f2,mr:v=>v,hr:v=>v+' h',mv:v=>v,pT:f1,pR:f1,pS:f1,wa:f2,wt:f2,wp:f2,ws:f2,fm:v=>'+'+Math.round(v*100)+'%',wc:v=>Math.round(v*100)+'%',fs:v=>f1(v)+'×'};
+function toForm(){for(const k of [...TEXTS,...RANGES])$(k).value=S[k];labels()}
+function labels(){for(const k of RANGES)$('v-'+k).textContent=fmtR[k]($(k).value);
+ const c=/^#[0-9a-f]{6}$/i.test(S.bc)?S.bc:'#ffe600';document.documentElement.style.setProperty('--y',c);
+ const h=c.slice(1),L=(parseInt(h.substr(0,2),16)*299+parseInt(h.substr(2,2),16)*587+parseInt(h.substr(4,2),16)*114)/1000;
+ document.documentElement.style.setProperty('--on-y',L>140?'#111':'#fff');
+ $('exb').textContent=(S.bn===EXBRAND.bn&&S.bd===EXBRAND.bd)?'Maison Loop is an example brand. Replace it with yours.':''}
+
+/* ---------- learned patterns ---------- */
+function patterns(){
+ const W=GW[S.gl];const pat={src:'default'};
+ const mix=.7*W.likes+.08*W.comments+.1*W.shares+.12*W.saves;
+ pat.typ={};PL.forEach(p=>pat.typ[p]=VIEWS[p]*ER[p]*mix);
+ pat.slot=(p,s)=>DSLOT[s];pat.day=(p,d)=>DDAY[d];pat.cat=(p,c)=>DCAT[p+'|'+c]||1;pat.fm=S.fm;
+ if(!LOG||!LOG.length)return pat;
+ const rows=LOG.map(r=>({...r,eng:W.likes*r.likes+W.comments*r.comments+W.shares*r.shares+W.saves*r.saves}));
+ const mean={};PL.forEach(p=>{const x=rows.filter(r=>r.platform===p);mean[p]=x.length?x.reduce((a,r)=>a+r.eng,0)/x.length:null});
+ const all=rows.reduce((a,r)=>a+r.eng,0)/rows.length;
+ PL.forEach(p=>{if(mean[p])pat.typ[p]=mean[p];else pat.typ[p]=all});
+ rows.forEach(r=>r.rel=r.eng/(mean[r.platform]||all));
+ const mult=col=>{const g={};rows.forEach(r=>{const k=r.platform+'|'+r[col];(g[k]=g[k]||[0,0]);g[k][0]+=r.rel;g[k][1]++});
+  const m={};for(const k in g)m[k]=(g[k][0]+5)/(g[k][1]+5);return m};
+ const ms=mult('slot'),md=mult('day_of_week'),mc=mult('category');
+ pat.slot=(p,s)=>ms[p+'|'+s]??1;pat.day=(p,d)=>md[p+'|'+d]??1;pat.cat=(p,c)=>mc[p+'|'+c]??1;
+ const ot=rows.filter(r=>r.days_after_trend!=null);
+ const e=ot.filter(r=>r.days_after_trend<=1),l=ot.filter(r=>r.days_after_trend>=3);
+ if(e.length>=3&&l.length>=3){const v=e.reduce((a,r)=>a+r.rel,0)/e.length/(l.reduce((a,r)=>a+r.rel,0)/l.length)-1;pat.fmLearned=Math.max(0,v)}
+ pat.src='log';pat.n=rows.length;return pat}
+
+/* ---------- step 1: Markov ---------- */
+function Pfor(cat){const P=PCAT[cat].map(r=>r.slice()),k=S.fs;
+ for(const [a,b] of [[2,3],[3,4]]){P[a][b]=Math.min(P[a][b]*k,.95);const o=[0,1,2,3,4].filter(j=>j!==b),sum=o.reduce((x,j)=>x+P[a][j],0);o.forEach(j=>P[a][j]*=sum?(1-P[a][b])/sum:0)}
+ return P}
+const step=(pi,P)=>[0,1,2,3,4].map(j=>pi.reduce((a,v,i)=>a+v*P[i][j],0));
+const dot=pi=>pi.reduce((a,v,i)=>a+v*LEVEL[i],0);
+function trendState(x){const P=Pfor(x.c),el=daysSince(x.found);
+ let pi=[0,0,0,0,0];pi[Math.max(0,STATES.indexOf(x.s))]=1;
+ const tau0=(+x.din||0)+el;
+ if(+x.din<0){pi=[1,0,0,0,0]}else for(let i=0;i<el;i++)pi=step(pi,P);
+ const f={};let q=[1,0,0,0,0];for(let t=0;t<Math.max(0,tau0);t++){f[t]=dot(q);q=step(q,P)}
+ let r=pi.slice();for(let t=Math.max(0,tau0);t<tau0+14;t++){f[t]=dot(r);r=step(r,P)}
+ const now=+x.din<0?-1:pi.indexOf(Math.max(...pi));
+ return {P,pi,f,tau0,now}}
+
+/* ---------- step 2: MDP ---------- */
+function mdp(P,b,g){let V=LEVEL.slice();const pol={};
+ for(let tau=6;tau>=0;tau--){const post=LEVEL.map(l=>l*(1+b*Math.exp(-tau/1.5)));const wait=[0,1,2,3,4].map(s=>g*P[s].reduce((a,v,j)=>a+v*V[j],0));
+  pol[tau]=post.map((v,s)=>v>=wait[s]?'post':'wait');V=post.map((v,s)=>Math.max(v,wait[s]))}
+ return pol}
+
+/* ---------- step 3: plan ---------- */
+const fitOf=x=>{const w=S.wa+S.wt+S.wp+S.ws||1;return Math.max(0,Math.min(1,((S.wa*x.a+S.wt*x.t+S.wp*x.p+S.ws*x.sf)/w-1)/4))};
+function model(){
+ const pat=patterns(),fm=pat.fmLearned??S.fm,pri={TikTok:S.pT,Reels:S.pR,Shorts:S.pS};
+ const nv=String(S.nv).split(',').map(s=>s.trim().toLowerCase()).filter(Boolean);
+ const tr=[],info={};
+ T.forEach(x=>{const st=trendState(x),f=fitOf(x),risky=x.sf<=2;
+  const pol=mdp(st.P,fm,1-S.wc),tn=Math.min(6,Math.max(0,st.tau0));
+  info[x.id]={st,f,risky,mdp:st.now<0?'Not started':st.now===4?'Over':(pol[tn][st.now]==='post'?'Post now':'Wait for the peak')};
+  if(!x.on){info[x.id].why='Switched off';return}
+  const hay=(x.n+' '+(x.ang||'')).toLowerCase();
+  if(nv.some(k=>hay.includes(k))){info[x.id].why='On your never-touch list';return}
+  if(f<S.mf){info[x.id].why='Below your brand-fit minimum';return}
+  const lag={TikTok:0,Reels:+x.g,Shorts:x.sg==null?(+x.g<0?-1:+x.g+1):+x.sg};
+  const fv=tau=>tau<0?0:(st.f[tau]??0);const E=[];
+  PL.forEach(p=>{if(lag[p]<0||!pri[p])return;
+   for(let t=1;t<=7;t++){const tau=st.tau0+t-1-lag[p];if(tau<0||fv(tau)<ALIVE)continue;
+    const wave=WIN.reduce((a,w,k)=>a+w*fv(tau+k),0),dn=WK(DATE[t-1]);
+    SL.forEach(s=>E.push({p,t,s,tau,v:pat.typ[p]*x.b*wave*pat.slot(p,s)*pat.day(p,dn)*pat.cat(p,x.c)*f*(1+fm*Math.exp(-tau/1.5))*pri[p]}))}});
+  if(!E.length){info[x.id].why=st.now===4?'Trend is over':'Fades before you can post';return}
+  const first=Math.max(1,1-st.tau0);
+  tr.push({x,f,risky,E,first,pot:Math.max(...E.map(e=>e.v))})});
+ return {tr,info,pat,fm}}
+
+function mul(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function fresh(){return {hrs:[0,0,0,0,0,0,0,0],slot:new Set(),cnt:{},risky:0,posts:[],film:{},tot:0,cats:{}}}
+function packFor(m,st,k,f){const x=k.x,H=S.hr;if(st.hrs[f]+x.h>H)return null;
+ const hrs=st.hrs.slice();hrs[f]+=x.h;const taken=new Set(),cnt={},picks=[];let val=0;
+ for(const p of PL){let best=null;
+  for(const e of k.E){if(e.p!==p||e.t<f+(+x.l))continue;const key=p+e.t+e.s;if(st.slot.has(key)||taken.has(key)||hrs[e.t]+REPOST>H)continue;
+   const n=(st.cnt[p+e.t]||0)+(cnt[p+e.t]||0)+1,g=e.v-(FAT[n]||0)*m.pat.typ[p];if(!best||g>best.g)best={e,g}}
+  if(best&&best.g>0){picks.push(best.e);val+=best.g;taken.add(best.e.p+best.e.t+best.e.s);hrs[best.e.t]+=REPOST;cnt[p+best.e.t]=(cnt[p+best.e.t]||0)+1}}
+ return picks.length?{f,picks,val}:null}
+function commit(st,k,pk){st.hrs[pk.f]+=k.x.h;st.film[k.x.id]=pk.f;if(k.risky)st.risky++;st.cats[k.x.c]=(st.cats[k.x.c]||0)+1;
+ pk.picks.forEach(e=>{st.slot.add(e.p+e.t+e.s);st.hrs[e.t]+=REPOST;st.cnt[e.p+e.t]=(st.cnt[e.p+e.t]||0)+1;st.posts.push({k,e})});st.tot+=pk.val}
+function build(m,order){const st=fresh();
+ for(const k of order){if(k.risky&&st.risky>=S.mr)continue;let best=null;
+  for(let f=k.first;f+(+k.x.l)<=7;f++){const pk=packFor(m,st,k,f);if(pk&&(!best||pk.val>best.val))best=pk}
+  if(best)commit(st,k,best)}
+ const avg=PL.reduce((a,p)=>a+m.pat.typ[p],0)/3;let short=0;
+ CATS.forEach(c=>{const can=Math.min(S.mv,m.tr.filter(k=>k.x.c===c).length);short+=Math.max(0,can-(st.cats[c]||0))});
+ st.short=short;st.score=st.tot-short*avg*.6;return st}
+function optimize(m){const r=mul(7);let best=build(m,[...m.tr].sort((a,b)=>b.pot-a.pot));
+ const tryO=o=>{const s=build(m,o);if(s.score>best.score)best=s};
+ tryO([...m.tr].sort((a,b)=>b.pot/b.x.h-a.pot/a.x.h));
+ const byCat=CATS.map(c=>m.tr.filter(k=>k.x.c===c).sort((a,b)=>b.pot-a.pot));const inter=[];
+ for(let i=0;i<m.tr.length;i++)byCat.forEach(l=>l[i]&&inter.push(l[i]));tryO(inter);
+ for(let i=0;i<120;i++){const o=[...m.tr];for(let j=o.length-1;j>0;j--){const q=Math.floor(r()*(j+1));[o[j],o[q]]=[o[q],o[j]]}tryO(o)}
+ return best}
+function viralFirst(m){const st=fresh(),H=S.hr;let tot=0;
+ for(const k of [...m.tr].sort((a,b)=>b.x.b-a.x.b)){const x=k.x;if(k.risky&&st.risky>=S.mr)continue;
+  let f=null;for(let d=k.first;d+(+x.l)<=7;d++)if(st.hrs[d]+x.h<=H){f=d;break}if(f==null)continue;
+  let got=0;const tk=[];for(const p of PL){for(let t=f+(+x.l);t<=7;t++){const c=k.E.filter(e=>e.p===p&&e.t===t&&!st.slot.has(p+t+e.s)).sort((a,b)=>m.pat.slot(p,b.s)-m.pat.slot(p,a.s))[0];
+   if(c&&st.hrs[t]+REPOST<=H){st.slot.add(p+t+c.s);st.hrs[t]+=REPOST;st.cnt[p+t]=(st.cnt[p+t]||0)+1;got+=c.v;break}}}
+  if(got){st.hrs[f]+=x.h;if(k.risky)st.risky++;tot+=got}}
+ for(const key in st.cnt){const n=st.cnt[key],p=PL.find(q=>key.startsWith(q));for(const j of [2,3])if(n>=j)tot-=FAT[j]*m.pat.typ[p]}
+ return tot}
+
+/* ---------- render ---------- */
+let last=null;
+function run(){
+ const m=model(),st=optimize(m),base=viralFirst(m);
+ const posts=st.posts.sort((a,b)=>a.e.t-b.e.t||SL.indexOf(a.e.s)-SL.indexOf(b.e.s));
+ const held=new Set();posts.forEach(({k,e})=>{const ear=Math.min(...k.E.filter(q=>q.p===e.p).map(q=>q.t));if(e.t>ear)held.add(k.x.id)});
+ const used=new Set(posts.map(q=>q.k.x.id));
+ const lift=base>0?(st.tot/base-1)*100:null;const nm=S.bn||'Your brand';
+ $('sub').textContent=`${nm}'s weekly trend plan: ${S.bt}, goal ${S.gl}, ${S.hr} team hours a day${m.pat.src==='log'?', learned from '+m.pat.n+' of your posts':''}.`;
+ $('ptitle').textContent=`${nm}'s plan, ${DL(DATE[0])} to ${DL(DATE[6])}`;
+ $('figs').innerHTML=[[Math.round(st.tot).toLocaleString(),'expected engagement',''],[lift==null?'n/a':(lift>=0?'+':'')+lift.toFixed(1)+'%','vs. most-viral-first','hi'],[used.size+' / '+posts.length,'trends / posts',''],[held.size,'held back for the peak','']]
+  .map(f=>`<div class="${f[2]}"><b>${esc(f[0])}</b><span>${f[1]}</span></div>`).join('');
+ const cell={};posts.forEach(({k,e})=>cell[e.p+e.s+e.t]=k.x);
+ let g='<div></div>'+DATE.map(d=>`<div class="hd">${esc(DL(d))}</div>`).join('');
+ PL.forEach(p=>SL.forEach(s=>{g+=`<div class="pl">${s==='Morning'?'<b>'+p+'</b>':''}${s}</div>`;
+  for(let t=1;t<=7;t++){const x=cell[p+s+t];g+=`<div class="c${x?' on':''}${x&&held.has(x.id)?' hl':''}"${x?' title="'+esc(x.n)+'"':''}>${x?esc(x.n):''}</div>`}}));
+ $('cal').innerHTML=g;
+ $('plan').innerHTML=posts.length?posts.map(({k,e})=>`<tr><td>${esc(DL(DATE[e.t-1]))}</td><td>${e.s}</td><td>${e.p}</td><td>${esc(k.x.n)}</td><td>${esc(k.x.ang||'')}</td><td>${esc(WK(DATE[st.film[k.x.id]-1]))}</td><td class="n">${Math.round(e.v).toLocaleString()}</td></tr>`).join('')
+  :'<tr><td colspan="7">No posts fit yet. Find trends, lower the brand-fit minimum, or add team hours.</td></tr>';
+ const varTxt=st.short>0?` Variety target missed by ${st.short} trend${st.short>1?'s':''}: not enough good ${CATS.filter(c=>(st.cats[c]||0)<Math.min(S.mv,m.tr.filter(k=>k.x.c===c).length)).join(', ')} trends this week.`:'';
+ const ex=T.some(x=>x.ex);
+ $('tnote').textContent=(ex?'These are example trends for the example brand. Press "Find this week\'s trends for my brand" for real ones. ':'')+`${used.size} of ${T.length} trends made the plan.`+varTxt;
+ $('tl').innerHTML=T.length?T.map(x=>{const I=m.info[x.id];const f=I.f;
+  const status=I.why||(used.has(x.id)?(held.has(x.id)?'In plan, timed later on purpose':'In plan'):(I.risky?'Over your risky-trend cap or not worth the hours':'Not worth the hours this week'));
+  const stg=I.st.now<0?'not started':STATES[I.st.now];
+  return `<div class="card${x.on?'':' off'}"><div class="ch"><input type="checkbox" data-on="${esc(x.id)}" ${x.on?'checked':''} aria-label="Use ${esc(x.n)}"><h3>${esc(x.n)}</h3><button type="button" class="x" data-del="${esc(x.id)}" aria-label="Remove ${esc(x.n)}">Remove</button></div>
+  <div class="chips"><span>${esc(x.c)}</span><span>${esc(stg)} today</span><span>buzz ${esc(x.b)}</span>${I.risky?'<span>risky</span>':''}<span class="${I.mdp==='Post now'?'d':I.mdp.startsWith('Wait')?'k':''}">${esc(I.mdp)}</span></div>
+  ${x.what?`<div class="idea">${esc(x.what)}</div>`:''}
+  ${x.ang?`<div class="ang">${esc(x.ang)}</div>`:'<div class="idea">No angle yet. Press Re-check fit.</div>'}
+  ${x.idea?`<div class="idea">${esc(x.idea)}</div>`:''}
+  <div class="rv" style="margin:0"><span>Brand fit</span><b>${f.toFixed(2)}</b></div><div class="fitbar"><i style="width:${Math.round(f*100)}%"></i></div>
+  <div class="st ${used.has(x.id)?'':'mut'}">${used.has(x.id)?'<b>'+esc(status)+'</b>':esc(status)}</div></div>`}).join('')
+  :'<div class="card">No trends yet. Find this week\'s trends, add one below, or load the examples.</div>';
+ $('srcs').innerHTML=SRC.length?'Sources: '+SRC.slice(0,8).filter(s=>/^https?:\/\//.test(s.url)).map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a>`).join(' · '):'';
+ const P=Pfor('sound');
+ $('mx').innerHTML='<p class="sm mut" style="margin:8px 0 0">Sounds, today → tomorrow</p><div class="mx"><div></div>'+STATES.map(s=>`<div class="mut">${s.slice(0,4)}</div>`).join('')+
+  STATES.map((s,i)=>`<div class="mut" style="text-align:left">${s}</div>`+P[i].map(v=>`<div style="background:color-mix(in srgb,var(--ink) ${Math.round(v*70)}%,transparent);color:${v>.45?'var(--bg)':'var(--ink)'}">${Math.round(v*100)}</div>`).join('')).join('')+'</div>';
+ learnView(m.pat);
+ last={posts,st};
+}
+function learnView(pat){if(pat.src!=='log'){$('learn').innerHTML='<p class="sm mut" style="margin-top:12px">No log yet: using default patterns from the demo data.</p>';return}
+ const best=(fn,opts,p)=>opts.reduce((a,o)=>fn(p,o)>fn(p,a)?o:a,opts[0]);
+ $('learn').innerHTML=`<div class="tw" style="margin-top:12px"><table><thead><tr><th>App</th><th>Typical post</th><th>Best slot</th><th>Best day</th><th>Best type</th></tr></thead><tbody>`+
+  PL.map(p=>`<tr><td>${p}</td><td>${Math.round(pat.typ[p]).toLocaleString()}</td><td>${best(pat.slot,SL,p)}</td><td>${best(pat.day,WEEKN,p)}</td><td>${best(pat.cat,CATS,p)}</td></tr>`).join('')+
+  `</tbody></table></div><p class="sm" style="margin-top:8px">Learned from ${pat.n} posts.${pat.fmLearned!=null?' Your first-mover bonus: +'+Math.round(pat.fmLearned*100)+'% (replaces the slider).':''}</p>`}
+let tm;const go=()=>{clearTimeout(tm);tm=setTimeout(()=>{save();run()},120)};
+
+/* ---------- CSV ---------- */
+function csv(text){const rows=[];let row=[],cur='',q=false;
+ for(let i=0;i<text.length;i++){const ch=text[i];
+  if(q){if(ch==='"'){if(text[i+1]==='"'){cur+='"';i++}else q=false}else cur+=ch}
+  else if(ch==='"')q=true;else if(ch===','){row.push(cur);cur=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&text[i+1]==='\n')i++;row.push(cur);rows.push(row);row=[];cur=''}else cur+=ch}
+ if(cur||row.length){row.push(cur);rows.push(row)}
+ const h=(rows.shift()||[]).map(s=>s.trim().toLowerCase());
+ return rows.filter(r=>r.some(c=>c.trim())).map(r=>Object.fromEntries(h.map((k,i)=>[k,(r[i]??'').trim()])))}
+const normP=v=>{v=String(v).toLowerCase();return v.includes('tik')?'TikTok':(v.includes('reel')||v.includes('insta'))?'Reels':(v.includes('short')||v.includes('you'))?'Shorts':null};
+const normS=v=>{v=String(v).toLowerCase();return v.startsWith('morn')?'Morning':v.startsWith('mid')||v.startsWith('after')||v.startsWith('noon')?'Midday':v.startsWith('even')||v.startsWith('night')?'Evening':null};
+const normD=v=>WEEKN.find(d=>String(v).toLowerCase().startsWith(d.toLowerCase()))||null;
+const normC=v=>CATS.find(c=>String(v).toLowerCase().startsWith(c))||'format';
+const num=(v,d=0)=>{const n=parseFloat(String(v).replace(/,/g,''));return isFinite(n)?n:d};
+$('up-log').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;
+ try{const r=csv(await fl.text());const out=[];
+  r.forEach(x=>{const p=normP(x.platform),s=normS(x.slot);let d=normD(x.day_of_week);
+   if(!d&&x.date){const dt=new Date(x.date);if(!isNaN(dt))d=WEEKN[(dt.getDay()+6)%7]}
+   if(!p||!s||!d)return;
+   out.push({platform:p,slot:s,day_of_week:d,category:normC(x.category),days_after_trend:x.days_after_trend===''||x.days_after_trend==null?null:num(x.days_after_trend),
+    likes:num(x.likes),comments:num(x.comments),shares:num(x.shares),saves:num(x.saves)})});
+  if(!out.length){$('lgm').textContent='No usable rows. Check the column names and that platform, slot and day are filled in.';return}
+  LOG=out;$('lgm').textContent=`Learned from ${out.length} posts${r.length>out.length?' ('+(r.length-out.length)+' rows skipped)':''}.`;go()}
+ catch(err){$('lgm').textContent='Could not read that file. Save it as CSV and try again.'}e.target.value=''};
+$('rm-log').onclick=()=>{LOG=null;$('lgm').textContent='Post log removed. Back to default patterns.';go()};
+$('up-tr').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;
+ try{const r=csv(await fl.text()),k=dayKey(today);
+  const out=r.filter(x=>x.trend).map((x,i)=>({id:'c'+Date.now()+i,n:x.trend.slice(0,60),c:normC(x.category),s:STATES.includes(String(x.stage).toLowerCase())?String(x.stage).toLowerCase():'rising',
+   din:num(x.days_in,1),b:Math.min(6,Math.max(1,num(x.buzz,3))),g:num(x.reels_lag,1),sg:x.shorts_lag===''||x.shorts_lag==null?null:num(x.shorts_lag),h:Math.max(1,num(x.film_hours,2)),l:Math.max(0,num(x.edit_days,0)),
+   a:num(x.audience,3),t:num(x.tone,3),p:num(x.product,3),sf:num(x.safety,4),ang:x.angle||'',found:k,on:true}));
+  if(!out.length){$('trm').textContent='No trends found. The file needs a "trend" column.';return}
+  T=out;SRC=[];$('trm').textContent=`Loaded ${out.length} trends.`;go()}
+ catch(err){$('trm').textContent='Could not read that file. Save it as CSV and try again.'}e.target.value=''};
+const copyTxt=async(t,el,ok)=>{try{await navigator.clipboard.writeText(t);el.textContent=ok}catch(e){el.textContent='Copy was blocked here: '+t}};
+$('cp-log').onclick=()=>copyTxt('date,trend,platform,category,day_of_week,slot,days_after_trend,views,likes,comments,shares,saves',$('lgm'),'Headers copied. Paste them into row 1 of a sheet.');
+$('cp-tr').onclick=()=>copyTxt('trend,category,stage,days_in,buzz,reels_lag,shorts_lag,film_hours,edit_days,audience,tone,product,safety,angle',$('trm'),'Headers copied. Paste them into row 1 of a sheet.');
+
+/* ---------- AI ---------- */
+let sample=null,limits=null,ctl=null,mode=null;
+async function backend(task,payload){let r;
+ try{r=await fetch('/api/ai',{method:'POST',headers:{'content-type':'application/json'},signal:ctl.signal,
+  body:JSON.stringify({task,brand:{bn:S.bn,ind:S.ind,bt:S.bt,co:S.co,gl:S.gl,bd:S.bd,nv:S.nv,date:dayKey(today)},...payload})})}
+ catch(e){throw {code:e?.name==='AbortError'?'cancelled':'upstream_error'}}
+ if(r.status===404||r.status===405)throw {code:'no_backend'};
+ let d;try{d=JSON.parse((await r.text()).trim())}catch(e){throw {code:'upstream_error'}}
+ if(d.error)throw {code:d.error==='missing_key'?'missing_key':d.error==='rate'?'rate_limited':'upstream_error'};
+ return d}
+const busy=b=>{$('find').disabled=b;$('score').disabled=b;$('stop').hidden=!b};
+const aiErr=e=>{const c=e?.code;if(c==='cancelled')return 'Stopped.';
+ if(c==='no_backend')return 'The AI backend isn\'t set up on this site yet. You can still add trends and set scores yourself.';
+ if(c==='missing_key')return 'The AI key hasn\'t been added to this site yet.';if(c==='not_granted'||c==='sampling_disabled'||c==='capability_disabled')return 'AI is turned off for this page, so you can still add and score trends yourself.';
+ if(c==='rate_limited')return 'Too many AI requests right now. Try again in a little while.';if(c==='invalid_json')return 'The AI answer came back in the wrong shape. Press the button again.';if(c==='refused')return 'The AI declined that request. Try editing your brand description.';
+ return 'Something went wrong reaching the AI. Press the button again.'};
+const parseArr=t=>{const a=t.indexOf('['),b=t.lastIndexOf(']');if(a<0||b<a)throw {code:'invalid_json'};return JSON.parse(t.slice(a,b+1))};
+function brandBlock(){return `Brand: ${S.bn}\nIndustry: ${S.ind}\nBrand type: ${S.bt}\nMarket: ${S.co}\nGoal: ${S.gl}\nWho they are: ${S.bd}\nNever touch: ${S.nv}`}
+async function scoreFit(list){
+ const items=list.map((x,i)=>`${i}. ${x.n} [${x.c}]${x.what?' - '+x.what:''}`).join('\n');
+ const prompt=`You are a social media strategist for this brand.\n\n${brandBlock()}\n\nFor each trend below, judge how well it fits the brand and write the brand's angle on it. Almost any trend can be made to relate to a brand with the right twist, and virality is fleeting, so look hard for a genuine angle before scoring low. Only score safety 1-2 when the trend touches tragedy, politics, cruelty, health claims, legal or brand-reputation risk, or the never-touch list.\n\nTrends:\n${items}\n\nReply with only a JSON array, one object per trend in the same order:\n[{"i":0,"audience":1-5,"tone":1-5,"product":1-5,"safety":1-5,"angle":"the brand's take, max 18 words","idea":"hook plus 2-3 shots, max 35 words","film_hours":1-8,"edit_days":0-2}]`;
+ const r=mode==='claude'?await sample.json(prompt,{signal:ctl.signal}):parseArr((await backend('score',{trends:list.map(x=>({n:x.n,c:x.c,what:x.what||''}))})).text);
+ if(!Array.isArray(r))throw {code:'invalid_json'};
+ r.forEach(o=>{const x=list[+o.i];if(!x)return;const c=v=>Math.min(5,Math.max(1,Math.round(+v)||3));
+  x.a=c(o.audience);x.t=c(o.tone);x.p=c(o.product);x.sf=c(o.safety);x.ang=String(o.angle||'').slice(0,160);x.idea=String(o.idea||'').slice(0,260);
+  if(+o.film_hours)x.h=Math.min(12,Math.max(1,Math.round(+o.film_hours)));if(o.edit_days!=null)x.l=Math.min(3,Math.max(0,Math.round(+o.edit_days)||0));x.ex=false})}
+$('find').onclick=async()=>{if(!mode)return;ctl=new AbortController();busy(true);
+ const web=mode==='web'||!!limits?.webSearch;
+ $('aist').textContent=web?'Searching the web for this week\'s trends…':'Finding trends…';
+ try{
+  const q=`List 15 short-form video trends popular on TikTok, Instagram Reels and YouTube Shorts in the ${S.co} market right now (this week, ${dayKey(today)}), useful for ${S.ind||'consumer'} brands. Mix sounds, memes, challenges and formats, at least 3 of each. Skip anything about tragedy or politics.\nReply with only a JSON array:\n[{"name":"short name","category":"sound|meme|challenge|format","what":"what people do, max 20 words","days_in":days since it started,"stage":"emerging|rising|peak|fading","buzz":1-6 how big it is,"reels_lag":days until it reaches Reels (0-3, or -1 if it won't),"shorts_lag":days until it reaches Shorts (0-4, or -1)}]`;
+  const res=mode==='claude'?await sample(q,web?{signal:ctl.signal,webSearch:true}:{signal:ctl.signal}):await backend('find',{});
+  const arr=parseArr(res.text);const k=dayKey(today);
+  const list=arr.filter(o=>o&&o.name).slice(0,20).map((o,i)=>({id:'w'+Date.now()+i,n:String(o.name).slice(0,60),c:normC(o.category),what:String(o.what||'').slice(0,160),
+   s:STATES.slice(0,4).includes(o.stage)?o.stage:'rising',din:Math.max(0,Math.min(30,Math.round(+o.days_in)||1)),b:Math.min(6,Math.max(1,+o.buzz||3)),
+   g:[-1,0,1,2,3].includes(+o.reels_lag)?+o.reels_lag:1,sg:[-1,0,1,2,3,4].includes(+o.shorts_lag)?+o.shorts_lag:null,h:2,l:0,a:3,t:3,p:3,sf:4,found:k,on:true}));
+  if(!list.length)throw {code:'invalid_json'};
+  SRC=Array.isArray(res.sources)?res.sources:[];
+  $('aist').textContent=`Found ${list.length} trends. Matching them to ${S.bn||'your brand'}…`;
+  await scoreFit(list);T=list;
+  $('aist').textContent=`Done: ${list.length} trends found and scored for ${S.bn||'your brand'}.${web?'':' Web search wasn\'t available, so these come from the AI\'s general knowledge and may be dated.'}`;go()}
+ catch(e){$('aist').textContent=aiErr(e)}finally{busy(false)}};
+$('score').onclick=async()=>{if(!mode)return;const list=T.filter(x=>x.on);if(!list.length){$('aist').textContent='Add or switch on some trends first.';return}
+ ctl=new AbortController();busy(true);$('aist').textContent=`Checking how ${list.length} trends fit ${S.bn||'your brand'}…`;
+ try{await scoreFit(list);$('aist').textContent='Fit scores and angles updated.';go()}catch(e){$('aist').textContent=aiErr(e)}finally{busy(false)}};
+$('stop').onclick=()=>ctl?.abort();
+$('find').disabled=true;$('score').disabled=true;$('aist').textContent='Connecting to AI…';
+(async()=>{const inClaude=!!window.claude?.use;
+ if(inClaude){try{sample=await window.claude.use('sample')}catch(e){sample=null}}
+ if(sample){mode='claude';try{limits=await sample.limits()}catch(e){}}
+ else if(!inClaude)mode='web';
+ if(mode){$('find').disabled=false;$('score').disabled=false;$('aist').textContent=''}
+ else $('aist').textContent='AI isn\'t available in this view. You can still add trends and set scores yourself.'})();
+
+/* ---------- events ---------- */
+load();toForm();
+$('cfg').addEventListener('input',e=>{const id=e.target.id;if(!id)return;
+ S[id]=RANGES.includes(id)?+e.target.value:e.target.value;
+ if(id==='bt'){[S.mf,S.mr]=BT[S.bt];$('mf').value=S.mf;$('mr').value=S.mr}
+ labels();go()});
+$('rs').onclick=()=>{for(const k of RANGES)S[k]=DEF[k];[S.mf,S.mr]=BT[S.bt];toForm();go()};
+$('tl').addEventListener('change',e=>{const id=e.target.dataset.on;if(!id)return;const x=T.find(q=>q.id===id);if(x){x.on=e.target.checked;go()}});
+$('tl').addEventListener('click',e=>{const id=e.target.dataset.del;if(!id)return;T=T.filter(q=>q.id!==id);go()});
+const nv=(id,lo,hi)=>Math.min(hi,Math.max(lo,+$(id).value||lo));
+$('ab').onclick=()=>{const n=$('a-n').value.trim();if(!n){$('am').textContent='Give the trend a name first.';return}
+ const g=+$('a-g').value;
+ T.push({id:'u'+Date.now(),n,c:$('a-c').value,s:$('a-s').value,din:Math.round(+$('a-d').value||0),b:nv('a-b',1,6),h:nv('a-h',1,12),l:Math.round(+$('a-l').value||0),g,sg:g<0?-1:g+1,
+  a:nv('a-1',1,5),t:nv('a-2',1,5),p:nv('a-3',1,5),sf:nv('a-4',1,5),ang:'',found:dayKey(today),on:true});
+ $('am').textContent=`Added "${n}". Press Re-check fit for the AI angle.`;$('a-n').value='';go()};
+$('ex').onclick=()=>{T=examples();SRC=[];$('am').textContent='Example trends loaded.';go()};
+$('cl').onclick=()=>{if($('cl').dataset.sure){T=[];SRC=[];delete $('cl').dataset.sure;$('cl').textContent='Clear all trends';$('am').textContent='All trends cleared.';go()}
+ else{$('cl').dataset.sure=1;$('cl').textContent='Tap again to clear';setTimeout(()=>{delete $('cl').dataset.sure;$('cl').textContent='Clear all trends'},4000)}};
+$('cp').onclick=()=>{if(!last)return;copyTxt(`${S.bn} trend plan\n`+last.posts.map(({k,e})=>`${DL(DATE[e.t-1])}\t${e.s}\t${e.p}\t${k.x.n}\t${k.x.ang||''}\tfilm ${WK(DATE[last.st.film[k.x.id]-1])}`).join('\n'),$('cpm'),'Plan copied. Paste it into a sheet or doc.')};
+run();
+}</script>
+
+</body>
+</html>
